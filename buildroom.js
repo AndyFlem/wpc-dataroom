@@ -6,6 +6,8 @@ const fs = require('fs')
 const { DateTime } = require('luxon')
 
 const patt = /\.[^.\\/:*?"<>|\r\n]+$/i
+// Catalogue folder hierarchy, outermost first; blank levels are skipped
+const areaColumns = ['Area', 'Area2', 'Area3', 'Area4', 'Area5']
 
 const config = configData.config
 console.log('Room: ', config.room)
@@ -84,14 +86,12 @@ async function writeRoomCatalog (entries, columnDict) {
   ws.columns = [
     { header: 'Status', key: 'Status', width: 8 },
     { header: 'Name', key: 'Name', width: 60 },
-    { header: 'Area', key: 'Area', width: 30 },
-    { header: 'Area2', key: 'Area2', width: 30 },
-    { header: 'Area3', key: 'Area3', width: 30 },
+    ...areaColumns.map((column) => ({ header: column, key: column, width: 30 })),
     ...columns.map((column) => ({ header: column, key: column, width: column === 'Description' ? 60 : 16 }))
   ]
   ws.getRow(1).font = { bold: true }
 
-  const sortKey = (entry) => [0, 1, 2].map((i) => entry.areas[i] || '').concat(entry.name)
+  const sortKey = (entry) => areaColumns.map((column, i) => entry.areas[i] || '').concat(entry.name)
   entries.sort((a, b) => {
     const keyA = sortKey(a)
     const keyB = sortKey(b)
@@ -104,11 +104,11 @@ async function writeRoomCatalog (entries, columnDict) {
   entries.forEach((entry) => {
     const values = {
       Status: entry.status,
-      Name: { text: entry.name, hyperlink: entry.path + '\\' + entry.name },
-      Area: entry.areas[0] || '',
-      Area2: entry.areas[1] || '',
-      Area3: entry.areas[2] || ''
+      Name: { text: entry.name, hyperlink: entry.path + '\\' + entry.name }
     }
+    areaColumns.forEach((column, i) => {
+      values[column] = entry.areas[i] || ''
+    })
     columns.forEach((column) => {
       values[column] = cellValue(entry.row.values[columnDict[column]])
     })
@@ -310,13 +310,12 @@ async function main () {
             }
           })
         } else {
-          outPath = [outFolder, row.values[columnDict.Area]]
-          if (row.values[columnDict.Area2]) {
-            outPath.push(row.values[columnDict.Area2])
-          }
-          if (row.values[columnDict.Area3]) {
-            outPath.push(row.values[columnDict.Area3])
-          }
+          outPath = [outFolder]
+          areaColumns.forEach((column) => {
+            if (columnDict[column] === undefined) return
+            const area = String(cellValue(row.values[columnDict[column]])).trim()
+            if (area) outPath.push(area)
+          })
           copyAndRecord(inLocation, outPath, fileName, rowNumber, row)
         }
         //row.getCell(columnDict[filterColumn]).value = DateTime.now().toISO()

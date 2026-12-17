@@ -1,9 +1,9 @@
 module.exports = {
   config: {
-    folderSet: 'sable',
+    folderSet: 'laptop',
     room: 'Ngonye Falls Dataroom',
     folderOnly: false,
-    dryrun: false,
+    dryrun: true,
     graph: {
       tenantId: '82a04285-0318-423f-b953-bcec333c384b',
       clientId: '8abd6508-fe42-4a13-9c5a-9d48ee4c05f4',
@@ -13,11 +13,11 @@ module.exports = {
     folderSets: {
       laptop: {
         catalogFolder: 'C:\\Users\\AndyFleming\\Western Power Company\\WPC Working - Documents\\PRM Project Management\\WPC Document Catalogue\\',
-        catalogFile: '202610 WPC Documents Catalogue.xlsx',
-        outFolder: 'C:\\temp\\Datarooms\\',
+        catalogFile: '202612 WPC Documents Catalogue.xlsx',
+        outFolder: 'C:\\Users\\AndyFleming\\Western Power Company\\Ngonye Falls Project Finance - Documents\\',
         sps: {
           WPCWorking: 'C:\\Users\\AndyFleming\\Western Power Company\\WPC Working - Documents',
-          WPCHSESManagementSystem: 'C:\\Users\\AndyFleming\\Western Power Company\\WPC HSES Management System - Documents\\General'
+          WPCHSESManagementSystem: 'C:\\Users\\AndyFleming\\Western Power Company\\WPC HSES Management System - General'
         }
       },
       sable: {
